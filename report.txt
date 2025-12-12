@@ -1,0 +1,45 @@
+Assignment 3 — Image filter 
+
+Objective:
+Implement a 3x3 convolution filter for a grayscale image. Provide a serial implementation and a parallel implementation using Pthreads, measure runtimes and compute speedup.
+
+Implementation:
+------------
+**Serial Implementation (Q1)
+
+The serial implementation reads the input image, loads the 3×3 kernel, computes the convolution for every non-boundary pixel, clamps the output to [0,255], and writes the filtered image.
+
+Timing was measured using std::chrono::high_resolution_clock.
+--------------
+**Parallel Implementation Using Pthreads (Q2)
+
+The parallel version divides the inner rows of the image evenly among N threads, where N is passed as a command-line argument.
+
+Each thread:	-Applies the 3×3 convolution to its assigned rows
+-Computes the output pixel values independently
+-Avoids race conditions because each thread writes to a disjoint region of the output matrix
+
+Boundary rows and columns were copied directly from the original image.
+
+Timing was measured around the parallel region only.
+---------------
+Masks:
+- Edge detection: [-1 -1 -1; -1 8 -1; -1 -1 -1]; divisor 1.
+- Sharpen: [0 -1 0; -1 5 -1; 0 -1 0]; divisor 1.
+- Blur: [1 2 1; 2 4 2; 1 2 1]; divisor 16.
+--------
+Timing Results:
+
+- Serial (apply_filter): 0.0003029752 s (average of 5 runs)
+Speedup(N) = T(serial)/T(parallel)
+
+- Pthreads n=1: 0.0003255 s
+- Pthreads n=2: 0.000202792 s (speedup 1.4940194879)
+- Pthreads n=3: 0.000107542 s (speedup 2.8172732514)
+- Pthreads n=4: 9.8459e-05 s (speedup 3.07717120832)
+-----------
+. Conclusion
+
+The pthreads implementation provides significant speedup compared to the serial version. The best performance was achieved at 4 threads with a speedup of 3.077×, demonstrating effective parallelization of the convolution process.
+
+The assignment shows how data-parallel workloads like convolution filters benefit strongly from multithreading, especially when workload per pixel is uniform and independent.
